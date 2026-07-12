@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Introduction to CSS and Selectors — Session 3 of 15 | Web Design Bootcamp by Yousef Eldbah">
+<title>Session 3: CSS Introduction + Selectors | Web Design Bootcamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS RESET & ROOT ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#0a0a1a;--bg-secondary:#111128;--bg-card:rgba(255,255,255,0.04);
+  --bg-glass:rgba(255,255,255,0.06);--bg-glass-hover:rgba(255,255,255,0.1);
+  --text-primary:#e8e8f0;--text-secondary:#a0a0c0;--text-muted:#6a6a8a;
+  --accent-blue:#6366f1;--accent-purple:#8b5cf6;--accent-pink:#ec4899;
+  --accent-cyan:#06b6d4;--accent-green:#10b981;--accent-orange:#f59e0b;--accent-red:#ef4444;
+  --gradient-primary:linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);
+  --gradient-secondary:linear-gradient(135deg,#06b6d4,#10b981);
+  --gradient-warm:linear-gradient(135deg,#f59e0b,#ef4444);
+  --border-color:rgba(255,255,255,0.08);--border-glass:rgba(255,255,255,0.12);
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:24px;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.3);--shadow-md:0 4px 20px rgba(0,0,0,0.4);
+  --shadow-lg:0 8px 40px rgba(0,0,0,0.5);--shadow-glow:0 0 30px rgba(99,102,241,0.15);
+  --sidebar-width:280px;--toc-width:220px;--navbar-height:64px;
+  --font-main:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;--font-arabic:'Cairo',sans-serif;
+}
+html{scroll-behavior:smooth;font-size:16px;scrollbar-width:thin;scrollbar-color:var(--accent-blue) var(--bg-secondary)}
+body{font-family:var(--font-main);background:var(--bg-primary);color:var(--text-primary);line-height:1.7;overflow-x:hidden}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg-secondary)}
+::-webkit-scrollbar-thumb{background:var(--accent-blue);border-radius:4px}
+::selection{background:rgba(99,102,241,0.3);color:#fff}
+a{color:var(--accent-cyan);text-decoration:none;transition:all .3s}
+a:hover{color:var(--accent-purple);text-decoration:underline}
+img{max-width:100%;border-radius:var(--radius-md);transition:all .3s}
+
+/* ===== TOP NAVBAR ===== */
+.navbar{position:fixed;top:0;left:0;right:0;height:var(--navbar-height);background:rgba(10,10,26,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-color);z-index:1000;display:flex;align-items:center;padding:0 24px;gap:16px}
+.navbar-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.1rem}
+.navbar-brand .logo{width:36px;height:36px;background:var(--gradient-primary);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:900;color:#fff}
+.navbar-brand span{background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.navbar-center{flex:1;display:flex;align-items:center;gap:8px}
+.navbar-search{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:8px 16px;color:var(--text-primary);font-size:.9rem;width:320px;max-width:100%;outline:none;transition:all .3s}
+.navbar-search:focus{border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(99,102,241,0.15)}
+.navbar-right{display:flex;align-items:center;gap:12px}
+.nav-badge{background:var(--gradient-primary);color:#fff;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600}
+.hamburger{display:none;background:none;border:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer;padding:4px}
+
+/* ===== SIDEBAR ===== */
+.sidebar{position:fixed;top:var(--navbar-height);left:0;width:var(--sidebar-width);height:calc(100vh - var(--navbar-height));background:rgba(17,17,40,0.95);backdrop-filter:blur(10px);border-right:1px solid var(--border-color);overflow-y:auto;padding:20px 0;z-index:900;transition:transform .3s}
+.sidebar-section{padding:0 16px;margin-bottom:24px}
+.sidebar-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:8px;padding:0 12px}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none}
+.sidebar-link:hover{background:var(--bg-glass-hover);color:var(--text-primary);text-decoration:none}
+.sidebar-link.active{background:rgba(99,102,241,0.15);color:var(--accent-blue);border-left:3px solid var(--accent-blue)}
+.sidebar-link .icon{font-size:1rem;width:20px;text-align:center}
+.sidebar-progress{margin:0 16px;padding:16px;background:var(--bg-glass);border-radius:var(--radius-md);border:1px solid var(--border-color)}
+.progress-bar-container{height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;margin-top:8px}
+.progress-bar-fill{height:100%;background:var(--gradient-primary);border-radius:3px;transition:width .5s;width:0%}
+.progress-text{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+
+/* ===== MAIN CONTENT ===== */
+.main-content{margin-left:var(--sidebar-width);margin-top:var(--navbar-height);padding:40px 48px;max-width:calc(100% - var(--sidebar-width));min-height:100vh}
+.content-wrapper{max-width:900px;margin:0 auto}
+
+/* ===== HERO SECTION ===== */
+.hero{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-xl);padding:48px;margin-bottom:48px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;right:-20%;width:400px;height:400px;background:radial-gradient(circle,rgba(99,102,241,0.15),transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-30%;left:-10%;width:300px;height:300px;background:radial-gradient(circle,rgba(236,72,153,0.1),transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);color:var(--accent-blue);padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:600;margin-bottom:16px}
+.hero h1{font-size:2.5rem;font-weight:900;line-height:1.2;margin-bottom:12px;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero .subtitle{font-size:1.15rem;color:var(--text-secondary);margin-bottom:24px;max-width:600px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.hero-meta-item{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--text-muted)}
+.hero-meta-item .icon{font-size:1.1rem}
+
+/* ===== INSTRUCTOR CARD ===== */
+.instructor-card{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-xl);padding:32px;margin-bottom:48px;display:flex;gap:24px;align-items:center}
+.instructor-avatar{width:80px;height:80px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:#fff;flex-shrink:0}
+.instructor-info h3{font-size:1.2rem;font-weight:700;margin-bottom:4px}
+.instructor-info .role{color:var(--accent-cyan);font-size:.9rem;font-weight:500;margin-bottom:8px}
+.instructor-info .bio{color:var(--text-secondary);font-size:.85rem;margin-bottom:12px}
+.instructor-tags{display:flex;flex-wrap:wrap;gap:6px}
+.instructor-tag{background:var(--bg-glass);border:1px solid var(--border-color);padding:3px 10px;border-radius:12px;font-size:.75rem;color:var(--text-secondary)}
+.instructor-link{display:inline-flex;align-items:center;gap:4px;color:var(--accent-blue);font-size:.85rem;font-weight:500}
+
+/* ===== TOPIC SECTION ===== */
+.topic-section{margin-bottom:64px;scroll-margin-top:calc(var(--navbar-height) + 20px)}
+.topic-header{margin-bottom:32px}
+.topic-number{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:var(--gradient-primary);border-radius:12px;font-weight:800;font-size:1.1rem;color:#fff;margin-bottom:12px}
+.topic-header h2{font-size:1.8rem;font-weight:800;margin-bottom:8px;color:#fff}
+.topic-header .topic-subtitle{color:var(--text-secondary);font-size:1rem}
+.section-block{margin-bottom:32px}
+.section-block h3{font-size:1.25rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--text-primary)}
+.section-block h3 .emoji{font-size:1.3rem}
+.section-block h4{font-size:1.05rem;font-weight:600;margin:16px 0 8px;color:var(--accent-cyan)}
+.section-block p,.section-block li{color:var(--text-secondary);font-size:.95rem;margin-bottom:8px}
+.section-block ul,.section-block ol{padding-left:24px}
+
+/* Arabic text */
+.arabic{font-family:var(--font-arabic);direction:rtl;text-align:right;background:rgba(139,92,246,0.06);border-right:3px solid var(--accent-purple);padding:16px 20px;border-radius:var(--radius-md);margin:12px 0;line-height:2;font-size:1rem;color:var(--text-secondary)}
+
+/* ===== CODE BLOCKS ===== */
+.code-block{position:relative;background:#0d0d22;border:1px solid var(--border-color);border-radius:var(--radius-md);margin:16px 0;overflow:hidden}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border-color);font-size:.8rem}
+.code-lang{color:var(--accent-cyan);font-weight:600}
+.code-copy{background:var(--bg-glass);border:1px solid var(--border-color);color:var(--text-secondary);padding:4px 12px;border-radius:6px;font-size:.75rem;cursor:pointer;transition:all .2s;font-family:var(--font-main)}
+.code-copy:hover{background:var(--accent-blue);color:#fff;border-color:var(--accent-blue)}
+.code-copy.copied{background:var(--accent-green);color:#fff;border-color:var(--accent-green)}
+pre{padding:16px 20px;overflow-x:auto;font-family:var(--font-mono);font-size:.85rem;line-height:1.8;color:#c9d1d9}
+code{font-family:var(--font-mono)}
+.inline-code{background:rgba(99,102,241,0.15);color:var(--accent-blue);padding:2px 8px;border-radius:4px;font-size:.85em;font-family:var(--font-mono)}
+/* Syntax colors */
+.kw{color:#ff7b72}.str{color:#a5d6ff}.cm{color:#8b949e;font-style:italic}.fn{color:#d2a8ff}.tag{color:#7ee787}.attr{color:#79c0ff}.val{color:#a5d6ff}.num{color:#f2cc60}.op{color:#ff7b72}
+
+/* ===== CALLOUT BOXES ===== */
+.callout{border-radius:var(--radius-md);padding:16px 20px;margin:16px 0;border-left:4px solid;display:flex;gap:12px;align-items:flex-start}
+.callout-icon{font-size:1.3rem;flex-shrink:0;margin-top:2px}
+.callout-content{flex:1}
+.callout-title{font-weight:700;font-size:.9rem;margin-bottom:4px}
+.callout-body{font-size:.88rem;color:var(--text-secondary);line-height:1.6}
+.callout.info{background:rgba(6,182,212,0.08);border-color:var(--accent-cyan)}.callout.info .callout-icon,.callout.info .callout-title{color:var(--accent-cyan)}
+.callout.tip{background:rgba(16,185,129,0.08);border-color:var(--accent-green)}.callout.tip .callout-icon,.callout.tip .callout-title{color:var(--accent-green)}
+.callout.warning{background:rgba(245,158,11,0.08);border-color:var(--accent-orange)}.callout.warning .callout-icon,.callout.warning .callout-title{color:var(--accent-orange)}
+.callout.note{background:rgba(99,102,241,0.08);border-color:var(--accent-blue)}.callout.note .callout-icon,.callout.note .callout-title{color:var(--accent-blue)}
+.callout.important{background:rgba(239,68,68,0.08);border-color:var(--accent-red)}.callout.important .callout-icon,.callout.warning .callout-title{color:var(--accent-red)}
+.callout.challenge{background:rgba(139,92,246,0.08);border-color:var(--accent-purple)}.callout.challenge .callout-icon,.callout.challenge .callout-title{color:var(--accent-purple)}
+.callout.interview{background:rgba(236,72,153,0.08);border-color:var(--accent-pink)}.callout.interview .callout-icon,.callout.interview .callout-title{color:var(--accent-pink)}
+
+/* ===== CARDS ===== */
+.card{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:24px;margin:12px 0;transition:all .3s}
+.card:hover{background:var(--bg-glass-hover);transform:translateY(-2px);box-shadow:var(--shadow-glow)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:16px 0}
+.card-grid .card{margin:0}
+.card h4{font-size:1rem;font-weight:700;margin-bottom:8px;color:#fff}
+
+/* ===== OBJECTIVES LIST ===== */
+.objectives{list-style:none;padding:0;display:grid;gap:8px}
+.objectives li{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;background:var(--bg-glass);border-radius:var(--radius-sm);font-size:.9rem;color:var(--text-secondary)}
+.objectives li::before{content:'✔';color:var(--accent-green);font-weight:700;flex-shrink:0}
+
+/* ===== ROADMAP ===== */
+.roadmap{display:flex;flex-wrap:wrap;gap:0;align-items:center;margin:20px 0;padding:20px;background:var(--bg-glass);border-radius:var(--radius-lg);border:1px solid var(--border-color)}
+.roadmap-step{display:flex;align-items:center;gap:8px;padding:10px 16px;background:rgba(99,102,241,0.1);border-radius:var(--radius-md);font-size:.85rem;font-weight:500;color:var(--accent-blue)}
+.roadmap-arrow{color:var(--text-muted);font-size:1.2rem;margin:0 4px}
+
+/* ===== QUIZ ===== */
+.quiz{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:24px;margin:16px 0}
+.quiz-question{padding:12px 0;border-bottom:1px solid var(--border-color)}
+.quiz-question:last-child{border:none}
+.quiz-q{font-weight:600;margin-bottom:8px;color:#fff;font-size:.95rem}
+.quiz-options{display:grid;gap:6px;padding-left:8px}
+.quiz-option{padding:8px 14px;border-radius:var(--radius-sm);font-size:.88rem;cursor:pointer;transition:all .2s;color:var(--text-secondary);background:var(--bg-card)}
+.quiz-option:hover{background:var(--bg-glass-hover)}
+.quiz-option.correct{background:rgba(16,185,129,0.15);color:var(--accent-green);border:1px solid rgba(16,185,129,0.3)}
+.quiz-option.wrong{background:rgba(239,68,68,0.15);color:var(--accent-red);border:1px solid rgba(239,68,68,0.3)}
+.quiz-answer{display:none;padding:8px 14px;margin-top:6px;background:rgba(16,185,129,0.08);border-radius:var(--radius-sm);font-size:.85rem;color:var(--accent-green)}
+
+/* ===== COLLAPSIBLE ===== */
+.collapsible{margin:12px 0}
+.collapsible-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-md);cursor:pointer;font-weight:600;font-size:.95rem;transition:all .3s;color:#fff}
+.collapsible-header:hover{background:var(--bg-glass-hover)}
+.collapsible-header .arrow{transition:transform .3s;font-size:.8rem}
+.collapsible.open .collapsible-header .arrow{transform:rotate(180deg)}
+.collapsible-body{max-height:0;overflow:hidden;transition:max-height .4s ease;padding:0 20px}
+.collapsible.open .collapsible-body{max-height:5000px;padding:16px 20px}
+
+/* ===== TABLE ===== */
+.table-wrapper{overflow-x:auto;margin:16px 0;border-radius:var(--radius-md);border:1px solid var(--border-color)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{background:rgba(99,102,241,0.1);padding:12px 16px;text-align:left;font-weight:600;color:var(--accent-blue);border-bottom:1px solid var(--border-color)}
+td{padding:10px 16px;border-bottom:1px solid var(--border-color);color:var(--text-secondary)}
+tr:hover td{background:var(--bg-glass)}
+
+/* ===== DIAGRAM ===== */
+.diagram{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:24px;margin:16px 0;text-align:center;font-family:var(--font-mono);font-size:.85rem;line-height:1.6;color:var(--accent-cyan);overflow-x:auto;white-space:pre}
+
+/* ===== BADGES ===== */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
+.badge-blue{background:rgba(99,102,241,0.15);color:var(--accent-blue)}
+.badge-green{background:rgba(16,185,129,0.15);color:var(--accent-green)}
+.badge-purple{background:rgba(139,92,246,0.15);color:var(--accent-purple)}
+.badge-orange{background:rgba(245,158,11,0.15);color:var(--accent-orange)}
+
+/* ===== KEY SHORTCUTS ===== */
+.shortcut{display:inline-flex;align-items:center;gap:4px}
+kbd{background:var(--bg-glass);border:1px solid var(--border-color);border-bottom-width:2px;border-radius:6px;padding:2px 8px;font-family:var(--font-mono);font-size:.8rem;color:var(--text-primary);white-space:nowrap}
+
+/* ===== MIND MAP ===== */
+.mind-map{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-xl);padding:32px;margin:16px 0;text-align:center}
+.mind-map-center{display:inline-block;background:var(--gradient-primary);color:#fff;padding:12px 24px;border-radius:var(--radius-lg);font-weight:700;font-size:1.1rem;margin-bottom:20px}
+.mind-map-branches{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.mind-map-branch{background:var(--bg-card);border:1px solid var(--border-color);padding:8px 16px;border-radius:var(--radius-md);font-size:.85rem;color:var(--text-secondary)}
+
+/* ===== CHEAT SHEET ===== */
+.cheat-sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cheat-item{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:16px}
+.cheat-item h5{color:var(--accent-cyan);font-size:.85rem;margin-bottom:6px}
+.cheat-item code{display:block;font-size:.8rem;color:var(--accent-green);margin:4px 0}
+
+/* ===== TRUE/FALSE ===== */
+.tf-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:16px 0}
+.tf-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;background:var(--bg-glass);border-radius:var(--radius-sm);font-size:.9rem}
+.tf-badge{flex-shrink:0;padding:2px 10px;border-radius:8px;font-size:.75rem;font-weight:700}
+.tf-true{background:rgba(16,185,129,0.15);color:var(--accent-green)}
+.tf-false{background:rgba(239,68,68,0.15);color:var(--accent-red)}
+
+/* ===== DEMO BIO DEMONSTRATION ===== */
+.demo-bio-preview{background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:24px;margin:20px 0}
+.demo-bio-preview img{width:80px;height:80px;border-radius:50%;display:block;margin:0 auto 12px;border:3px solid var(--accent-blue)}
+.demo-bio-preview img:hover{transform:scale(1.1);border-color:var(--accent-pink)}
+.demo-bio-preview h4{text-align:center;margin-bottom:8px}
+.demo-bio-preview p{font-size:.9rem;text-align:center;color:var(--text-secondary)}
+.demo-bio-preview a{display:inline-block;margin-top:12px;color:var(--accent-cyan)}
+.demo-bio-preview a:hover{color:var(--accent-pink);text-decoration:none;transform:translateX(4px)}
+
+/* ===== FOOTER ===== */
+.footer{margin-top:80px;padding:40px;text-align:center;border-top:1px solid var(--border-color);color:var(--text-muted);font-size:.85rem}
+
+/* ===== TOC ===== */
+.toc-box{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:24px;margin-bottom:40px}
+.toc-box h3{font-size:1rem;font-weight:700;margin-bottom:12px;color:#fff}
+.toc-list{list-style:none;padding:0;display:grid;gap:4px}
+.toc-list li a{color:var(--text-secondary);font-size:.85rem;padding:4px 0;display:block;transition:all .2s}
+.toc-list li a:hover{color:var(--accent-blue);text-decoration:none;padding-left:8px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0;max-width:100%;padding:24px}
+  .hamburger{display:block}
+}
+@media(max-width:768px){
+  .hero h1{font-size:1.8rem}
+  .hero{padding:28px}
+  .instructor-card{flex-direction:column;text-align:center}
+  .card-grid{grid-template-columns:1fr}
+  .roadmap{flex-direction:column}
+  .roadmap-arrow{transform:rotate(90deg)}
+  .navbar-search{width:160px}
+  .cheat-sheet{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .main-content{padding:16px}
+  .hero h1{font-size:1.5rem}
+  .topic-header h2{font-size:1.4rem}
+  .navbar-brand span{font-size:.9rem}
+}
+
+/* ===== PRINT ===== */
+@media print{
+  .navbar,.sidebar,.hamburger,.code-copy,.toc-box{display:none!important}
+  .main-content{margin:0;max-width:100%;padding:20px}
+  body{background:#fff;color:#000}
+  .hero,.card,.callout,.code-block,.quiz,.collapsible-header{border:1px solid #ccc;background:#f9f9f9!important;break-inside:avoid}
+  pre{color:#000}
+  a{color:#0066cc}
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.animate-in{animation:fadeInUp .6s ease forwards;opacity:0}
+.delay-1{animation-delay:.1s}.delay-2{animation-delay:.2s}.delay-3{animation-delay:.3s}
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">&#9776;</button>
+  <div class="navbar-brand">
+    <div class="logo">W</div>
+    <span>Web Design Bootcamp</span>
+  </div>
+  <div class="navbar-center">
+    <input type="text" class="navbar-search" placeholder="Search topics..." id="searchInput" onkeyup="filterTopics()">
+  </div>
+  <div class="navbar-right">
+    <span class="nav-badge">Session 3 / 15</span>
+  </div>
+</nav>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-progress">
+    <div style="font-size:.85rem;font-weight:600;color:#fff">Session Progress</div>
+    <div class="progress-bar-container"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="progress-text" id="progressText">0% Complete</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-title">Getting Started</div>
+    <a class="sidebar-link" href="#hero"><span class="icon">&#127968;</span> Overview</a>
+    <a class="sidebar-link" href="#instructor"><span class="icon">&#128104;&#8205;&#127979;</span> Instructor</a>
+    <a class="sidebar-link" href="#objectives"><span class="icon">&#127919;</span> Objectives</a>
+    <a class="sidebar-link" href="#roadmap-section"><span class="icon">&#128506;</span> Roadmap</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-title">Topics</div>
+    <a class="sidebar-link" href="#topic1"><span class="icon">&#127912;</span> What is CSS?</a>
+    <a class="sidebar-link" href="#topic2"><span class="icon">&#128279;</span> CSS Linking Methods</a>
+    <a class="sidebar-link" href="#topic3"><span class="icon">&#9997;</span> CSS Syntax</a>
+    <a class="sidebar-link" href="#topic4"><span class="icon">&#128270;</span> Basic Selectors</a>
+    <a class="sidebar-link" href="#topic5"><span class="icon">&#128507;</span> Combinators</a>
+    <a class="sidebar-link" href="#topic6"><span class="icon">&#127991;</span> Attribute Selectors</a>
+    <a class="sidebar-link" href="#topic7"><span class="icon">&#128161;</span> Pseudo-classes</a>
+    <a class="sidebar-link" href="#topic8"><span class="icon">&#129302;</span> Pseudo-elements</a>
+    <a class="sidebar-link" href="#topic9"><span class="icon">&#9889;</span> CSS Specificity</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-title">Practice</div>
+    <a class="sidebar-link" href="#project"><span class="icon">&#128187;</span> Hands-On Project</a>
+    <a class="sidebar-link" href="#interview"><span class="icon">&#127891;</span> Interview Questions</a>
+    <a class="sidebar-link" href="#mcq"><span class="icon">&#9989;</span> MCQ Quiz</a>
+    <a class="sidebar-link" href="#challenges"><span class="icon">&#127942;</span> Coding Challenges</a>
+    <a class="sidebar-link" href="#cheatsheet"><span class="icon">&#128196;</span> Cheat Sheet</a>
+    <a class="sidebar-link" href="#summary"><span class="icon">&#128214;</span> Summary</a>
+  </div>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content">
+<div class="content-wrapper">
+
+<!-- HERO -->
+<section class="hero animate-in" id="hero">
+  <div class="hero-badge">&#128218; Module 2 &middot; Session 3 of 15</div>
+  <h1>CSS Introduction + Selectors</h1>
+  <p class="subtitle">Understand styling basics, master targeting any HTML element precisely using selectors/combinators, and learn priority rules.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><span class="icon">&#9202;</span> 6 Hours</div>
+    <div class="hero-meta-item"><span class="icon">&#128218;</span> 9 Topics</div>
+    <div class="hero-meta-item"><span class="icon">&#128187;</span> Hands-On Project</div>
+    <div class="hero-meta-item"><span class="icon">&#127942;</span> Beginner to Intermediate</div>
+  </div>
+</section>
+
+<!-- INSTRUCTOR -->
+<section class="instructor-card animate-in delay-1" id="instructor">
+  <div class="instructor-avatar">YE</div>
+  <div class="instructor-info">
+    <h3>Yousef Eldbah</h3>
+    <div class="role">Full Stack Dev (React & .NET) @ Dimensions IT</div>
+    <div class="bio">MERN Freelancer &middot; Instructor @ NTI &middot; Co-Founder @ MindLoop Academy &middot; ITI Graduate</div>
+    <div class="instructor-tags">
+      <span class="instructor-tag">HTML/CSS</span>
+      <span class="instructor-tag">JavaScript</span>
+      <span class="instructor-tag">React</span>
+      <span class="instructor-tag">.NET</span>
+      <span class="instructor-tag">MERN</span>
+    </div>
+    <a href="https://www.linkedin.com/in/yousef-eldbah/" target="_blank" class="instructor-link" style="margin-top:8px">LinkedIn Profile &#8599;</a>
+  </div>
+</section>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc-box animate-in delay-2" id="toc">
+  <h3>&#128203; Table of Contents</h3>
+  <ol class="toc-list">
+    <li><a href="#topic1">1. What is CSS?</a></li>
+    <li><a href="#topic2">2. CSS Linking Methods</a></li>
+    <li><a href="#topic3">3. CSS Syntax Fundamentals</a></li>
+    <li><a href="#topic4">4. Basic Selectors (Element, Class, ID)</a></li>
+    <li><a href="#topic5">5. Combinators (Child & Sibling selectors)</a></li>
+    <li><a href="#topic6">6. Attribute Selectors</a></li>
+    <li><a href="#topic7">7. Pseudo-classes (hover, nth-child)</a></li>
+    <li><a href="#topic8">8. Pseudo-elements (before, after)</a></li>
+    <li><a href="#topic9">9. CSS Specificity calculation</a></li>
+    <li><a href="#project">Hands-On Practice: Styling the Bio Page</a></li>
+    <li><a href="#interview">Interview Questions</a></li>
+    <li><a href="#mcq">Interactive MCQ Quiz</a></li>
+    <li><a href="#challenges">Coding Challenges</a></li>
+    <li><a href="#cheatsheet">Cheat Sheet</a></li>
+    <li><a href="#summary">Summary</a></li>
+  </ol>
+</div>
+
+<!-- LEARNING OBJECTIVES -->
+<section class="section-block animate-in delay-3" id="objectives">
+  <h3><span class="emoji">&#127919;</span> Session Learning Objectives</h3>
+  <ul class="objectives">
+    <li>Describe the relationship between structure (HTML) and style (CSS).</li>
+    <li>Link styles using inline, internal, and external linking methods.</li>
+    <li>Write syntactically correct CSS declarations using properties and values.</li>
+    <li>Distinguish and apply Element, Class, and ID basic selectors.</li>
+    <li>Target elements selectively using Child, Descendant, and Sibling combinators.</li>
+    <li>Query elements via their HTML attributes.</li>
+    <li>Create hover, focus, and structural nth-child style modifications.</li>
+    <li>Inject cosmetic content dynamically using pseudo-elements ::before and ::after.</li>
+    <li>Calculate CSS specificity scores to debug rule conflicts.</li>
+  </ul>
+</section>
+
+<!-- ROADMAP -->
+<section class="section-block" id="roadmap-section">
+  <h3><span class="emoji">&#128506;</span> Session Roadmap</h3>
+  <div class="roadmap">
+    <div class="roadmap-step">&#127912; Concept</div>
+    <span class="roadmap-arrow">&#10132;</span>
+    <div class="roadmap-step">&#128279; Linking</div>
+    <span class="roadmap-arrow">&#10132;</span>
+    <div class="roadmap-step">&#9997; Syntax</div>
+    <span class="roadmap-arrow">&#10132;</span>
+    <div class="roadmap-step">&#128270; Basic Selectors</div>
+    <span class="roadmap-arrow">&#10132;</span>
+    <div class="roadmap-step">&#128507; Combinators</div>
+    <span class="roadmap-arrow">&#10132;</span>
+    <div class="roadmap-step">&#127991; Attributes</div>
+    <span class="roadmap-arrow">&#10132;</span>
+    <div class="roadmap-step">&#128161; Pseudo-classes</div>
+    <span class="roadmap-arrow">&#10132;</span>
+    <div class="roadmap-step">&#129302; Pseudo-elements</div>
+    <span class="roadmap-arrow">&#10132;</span>
+    <div class="roadmap-step">&#9889; Specificity</div>
+  </div>
+</section>
+
+<!-- WARM UP QUIZ -->
+<section class="section-block" id="warmup">
+  <h3><span class="emoji">&#129504;</span> Warm-Up Quiz (Before We Start)</h3>
+  <p>Test your initial knowledge of CSS syntax and priority rules:</p>
+  <div class="quiz">
+    <div class="quiz-question">
+      <div class="quiz-q">1. What does CSS stand for?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkAnswer(this,false)">Creative Style Sheets</div>
+        <div class="quiz-option" onclick="checkAnswer(this,true)">Cascading Style Sheets</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">Computer Style Sheets</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">Colorful Style Sheets</div>
+      </div>
+    </div>
+    <div class="quiz-question">
+      <div class="quiz-q">2. Which CSS selector has the highest priority/specificity?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkAnswer(this,false)">Class selector (.title)</div>
+        <div class="quiz-option" onclick="checkAnswer(this,true)">ID selector (#main-title)</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">Element selector (h1)</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">Universal selector (*)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 1: WHAT IS CSS? -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic1">
+  <div class="topic-header">
+    <div class="topic-number">1</div>
+    <h2>What is CSS?</h2>
+    <p class="topic-subtitle">مفهوم CSS ودورها في فصل التصميم عن المحتوى</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p><strong>CSS</strong> stands for <strong>Cascading Style Sheets</strong>. It is the language used to design and format HTML layouts. By separating the visual styles from HTML structure, CSS makes webpages lighter, easier to maintain, and highly consistent across large sites.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      الـ CSS هي لغة التنسيق المسؤولة عن شكل وتصميم صفحة الويب. هي اللي بتحدد الألوان، والخطوط، والمسافات، وطريقة توزيع العناصر. المبدأ الأساسي هو <strong>فصل الشكل والتصميم (Presentation) عن الهيكل والمحتوى (HTML Structure)</strong>.
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#129504;</span> Think Like a Developer</h3>
+    <div class="callout tip">
+      <span class="callout-icon">&#127969;</span>
+      <div class="callout-content">
+        <div class="callout-title">The Painter & Decorator Analogy</div>
+        <div class="callout-body">
+          <p>Imagine building a <strong>House</strong>:</p>
+          <ul>
+            <li><strong>HTML</strong> = The brick skeleton, doors, and window openings.</li>
+            <li><strong>CSS</strong> = The wall paint, color scheme, wallpaper, curtains, and lighting aesthetics.</li>
+            <li><strong>JavaScript</strong> = The automated doors, smart lights, and electronic switches.</li>
+          </ul>
+          <p>You wouldn't buy a door with wallpaper pre-glued to it. Similarly, we don't mix styling code inside HTML tags. We write them separately so they can be modified independently.</p>
+        </div>
+      </div>
+    </div>
+    <div class="arabic">
+      <strong>فصل الشكل عن المحتوى:</strong><br>
+      لو قررت تغير لون عناوين مقالات موقعك من الأزرق للأحمر، وعندك 100 صفحة؛ لو كاتب التنسيق جوه ملف CSS خارجي، هتغير سطر واحد بس وهيسمّع في الـ 100 صفحة فوراً. لكن لو كاتب التنسيق جوه ملفات الـ HTML، هتضطر تلف على الـ 100 ملف وتعدلهم يدوياً!
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 2: CSS LINKING METHODS -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic2">
+  <div class="topic-header">
+    <div class="topic-number">2</div>
+    <h2>CSS Linking Methods</h2>
+    <p class="topic-subtitle">طرق ربط أوراق التنسيق: Inline, Internal, External</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p>There are three ways to insert CSS styles into an HTML document. Each has specific use cases, advantages, and drawbacks depending on site size and loading speed requirements.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      عندنا 3 طرق عشان نربط الـ CSS بصفحة الـ HTML. كل طريقة ليها استخداماتها وعيوبها ومميزاتها حسب حجم المشروع وهدف التحميل.
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128203;</span> CSS Linking Methods Comparison</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Description</th>
+            <th>HTML Code Example</th>
+            <th>Pros / Cons</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Inline Styles</strong></td>
+            <td>Styles written directly inside the element's style attribute.</td>
+            <td><code>&lt;p style="color: blue;"&gt;Text&lt;/p&gt;</code></td>
+            <td>❌ Hard to maintain.<br>❌ Clutters HTML.<br>✔️ Quick tests.</td>
+          </tr>
+          <tr>
+            <td><strong>Internal CSS</strong></td>
+            <td>CSS written inside a <code>&lt;style&gt;</code> tag in the HTML <code>&lt;head&gt;</code>.</td>
+            <td><code>&lt;style&gt; p { color: blue; } &lt;/style&gt;</code></td>
+            <td>✔️ Good for single pages.<br>❌ Cannot be shared across files.</td>
+          </tr>
+          <tr>
+            <td><strong>External CSS</strong></td>
+            <td>Linked separate <code>.css</code> stylesheet using a <code>&lt;link&gt;</code> tag.</td>
+            <td><code>&lt;link rel="stylesheet" href="style.css"&gt;</code></td>
+            <td>✔️ Best practice.<br>✔️ Shared across files.<br>✔️ Browser caching.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="arabic">
+      <strong>أفضل الممارسات (Best Practice):</strong><br>
+      دايماً بنفضل الـ <strong>External CSS</strong> في المشاريع الحقيقية لأنه بيحقق فصل كامل للكود وبيسمح للمتصفح بحفظ الملف التنسيقي في الكاش (Caching) لتسريع تحميل الصفحات الجاية.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 3: CSS SYNTAX -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic3">
+  <div class="topic-header">
+    <div class="topic-number">3</div>
+    <h2>CSS Syntax</h2>
+    <p class="topic-subtitle">قواعد كتابة الكود: Selector, Property, Value</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p>A CSS stylesheet is a list of styling rules. Every rule is composed of a **Selector** (pointing to the target HTML element) and a **Declaration Block** enclosed in curly braces containing properties and values.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      كود الـ CSS بسيط جداً في هيكله. بيتكون من اسم العنصر اللي عايز تنسقه (Selector) وجواه مجموعة خصائص (Properties) وقيمها (Values) داخل أقواس متعرجة.
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128202;</span> Syntax Blueprint Diagram</h3>
+    <div class="diagram">
+  Selector {
+     Property: Value;
+     Property: Value;
+  }
+
+  h1 {
+     color: #6366f1;
+     font-size: 24px;
+  }
+  /* h1        = Selector (Target) */
+  /* color     = Property (What to change) */
+  /* #6366f1   = Value (The modification value) */
+  /* ;         = Semicolon (Separator between statements) */
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#9888;</span> Common Mistakes</h3>
+    <div class="callout warning">
+      <span class="callout-icon">&#9888;</span>
+      <div class="callout-content">
+        <div class="callout-title">Forgetting the Semicolon (;)</div>
+        <div class="callout-body">CSS rules are separated by semicolons. If you forget to put a semicolon at the end of a line, the browser will fail to parse that property and the ones below it, leading to broken styles. Always double-check semicolons!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 4: BASIC SELECTORS -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic4">
+  <div class="topic-header">
+    <div class="topic-number">4</div>
+    <h2>Basic Selectors</h2>
+    <p class="topic-subtitle">المحددات الأساسية والفرق بين استهداف العنصر والكلاس والأيدي</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p>Before styling an element, we must target it. Basic selectors target elements by their tag name, class name, or unique ID attributes.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      عشان أنسق أي عنصر، لازم أستهدفه صح. الـ Basic Selectors هي المحددات الأساسية اللي بنستهدف بيها العناصر عن طريق اسم التاج نفسه، أو الـ Class اللي بنديه لأكتر من عنصر، أو الـ ID الفريد الخاص بعنصر واحد بس.
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128187;</span> Example Code: Basic Selectors</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">CSS</span><button class="code-copy">Copy</button></div>
+      <pre><span class="cm">/* 1. Element Selector (targets all &lt;h2&gt; tags) */</span>
+<span class="kw">h2</span> {
+  <span class="kw">color</span>: <span class="str">var(--accent-blue)</span>;
+}
+
+<span class="cm">/* 2. Class Selector (targets elements with class="btn-primary" — uses a dot .) */</span>
+<span class="kw">.btn-primary</span> {
+  <span class="kw">background-color</span>: <span class="str">#6366f1</span>;
+  <span class="kw">color</span>: <span class="str">#fff</span>;
+}
+
+<span class="cm">/* 3. ID Selector (targets single element with id="main-nav" — uses a hash #) */</span>
+<span class="kw">#main-nav</span> {
+  <span class="kw">background</span>: <span class="str">var(--bg-secondary)</span>;
+}
+
+<span class="cm">/* 4. Universal Selector (targets ALL elements in page) */</span>
+<span class="kw">*</span> {
+  <span class="kw">box-sizing</span>: <span class="str">border-box</span>;
+}</pre>
+    </div>
+    <div class="arabic">
+      <strong>الفرق بين الكلاس (Class) والأيدي (ID):</strong><br>
+      - الـ **Class (كلاس)**: بيتعرف بنقطة `.` في الـ CSS، وممكن تكراره واستخدامه مع كذا عنصر في الصفحة (مثال: أزرار، كروت).<br>
+      - الـ **ID (أيدي)**: بيتعرف بـ `#` في الـ CSS، ولا يمكن تكراره في الصفحة الواحدة أبداً. بيستخدم مع العناصر الفريدة جداً زي شريط التنقل أو الفوتر.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 5: COMBINATORS -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic5">
+  <div class="topic-header">
+    <div class="topic-number">5</div>
+    <h2>Combinators</h2>
+    <p class="topic-subtitle">العلاقات بين العناصر: Descendant, Child, Sibling selectors</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p>A combinator is something that explains the relationship between selectors. HTML is hierarchical. Combinators let us target elements based on their position relative to their parents, children, or sibling elements.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      الـ Combinators بتوضح العلاقة بين العناصر. الـ HTML عبارة عن شجرة عائلية (أبناء، أحفاد، إخوة). الـ Combinators بتخلينا نستهدف عنصر بناءً على مكانه من أبوه أو أخوه.
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128203;</span> Combinators Reference Table</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Syntax</th>
+            <th>HTML Relationship Target</th>
+            <th>Explanation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Descendant</strong></td>
+            <td><code>div p</code> (space)</td>
+            <td>All Paragraphs inside Div (children, grandchildren, etc.)</td>
+            <td>Targets any child at any level inside the parent.</td>
+          </tr>
+          <tr>
+            <td><strong>Child</strong></td>
+            <td><code>div &gt; p</code></td>
+            <td>Only direct child Paragraphs inside Div</td>
+            <td>Targets only immediate children (no grandchildren).</td>
+          </tr>
+          <tr>
+            <td><strong>Adjacent Sibling</strong></td>
+            <td><code>h1 + p</code></td>
+            <td>The first Paragraph immediately following H1</td>
+            <td>Targets the sibling directly next to it on the same level.</td>
+          </tr>
+          <tr>
+            <td><strong>General Sibling</strong></td>
+            <td><code>h1 ~ p</code></td>
+            <td>All sibling Paragraphs following H1</td>
+            <td>Targets all siblings on the same level that follow it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128187;</span> Example Code: Combinators</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">CSS</span><button class="code-copy">Copy</button></div>
+      <pre><span class="cm">/* Targets only articles that are direct children of section */</span>
+<span class="kw">section &gt; article</span> {
+  <span class="kw">padding</span>: <span class="str">20px</span>;
+}
+
+<span class="cm">/* Targets any p element that sits inside a div container */</span>
+<span class="kw">div p</span> {
+  <span class="kw">line-height</span>: <span class="str">1.8</span>;
+}
+
+<span class="cm">/* Targets the first paragraph immediately after an h2 header */</span>
+<span class="kw">h2 + p</span> {
+  <span class="kw">font-weight</span>: <span class="str">bold</span>;
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 6: ATTRIBUTE SELECTORS -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic6">
+  <div class="topic-header">
+    <div class="topic-number">6</div>
+    <h2>Attribute Selectors</h2>
+    <p class="topic-subtitle">استهداف العناصر بناءً على خصائص الـ HTML وقيمها</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p>Attribute selectors target elements based on the presence or value of an HTML attribute. This is highly useful for styling forms dynamically without injecting classes everywhere.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      الـ Attribute Selectors بتستهدف العناصر بناءً على الخصائص (Attributes) اللي مكتوبة جواها. مفيدة جداً لتنسيق حقول الإدخال في الفورمات من غير ما نحتاج نكتب كلاسات مخصوصة لكل Input.
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128187;</span> Example Code: Attribute Selectors</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">CSS</span><button class="code-copy">Copy</button></div>
+      <pre><span class="cm">/* Targets all inputs of type="password" */</span>
+<span class="kw">input[type="password"]</span> {
+  <span class="kw">border-color</span>: <span class="str">var(--accent-red)</span>;
+}
+
+<span class="cm">/* Targets all inputs that have the "required" attribute set */</span>
+<span class="kw">input[required]</span> {
+  <span class="kw">border-left</span>: <span class="str">3px solid var(--accent-orange)</span>;
+}
+
+<span class="cm">/* Targets links whose href attribute starts with "https" (secure external links) */</span>
+<span class="kw">a[href^="https"]</span> {
+  <span class="kw">color</span>: <span class="str">var(--accent-green)</span>;
+}</pre>
+    </div>
+    <div class="arabic">
+      <strong>أشكال استهداف الـ Attributes:</strong><br>
+      - <span class="inline-code">[required]</span>: بيستهدف أي عنصر فيه الخاصية دي.<br>
+      - <span class="inline-code">[type="password"]</span>: بيستهدف القيمة المطابقة بالظبط.<br>
+      - <span class="inline-code">[href^="https"]</span>: استهداف الروابط التي تبدأ بـ https.<br>
+      - <span class="inline-code">[src$=".png"]</span>: استهداف الصور التي تنتهي بامتداد png.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 7: PSEUDO-CLASSES -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic7">
+  <div class="topic-header">
+    <div class="topic-number">7</div>
+    <h2>Pseudo-classes</h2>
+    <p class="topic-subtitle">استهداف الحالات الخاصة بالعنصر وتفاعلاته: hover, nth-child</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p>A pseudo-class targets elements only when they are in a specific state. Examples include hovering with a mouse, focus on active inputs, or structural states like target children positions inside lists.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      الـ Pseudo-classes بتستهدف العنصر لما يمر بحالة معينة (زي لما نحرك الماوس فوقه، أو لما نضغط جوه مربع الكتابة)، أو بناءً على مكانه وترتيبه وسط باقي العناصر (زي أول ابن أو الأبناء الزوجية).
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128187;</span> Example Code: Pseudo-classes</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">CSS</span><button class="code-copy">Copy</button></div>
+      <pre><span class="cm">/* 1. Interactive States */</span>
+<span class="kw">a:hover</span> {
+  <span class="kw">color</span>: <span class="str">var(--accent-pink)</span>;
+  <span class="kw">text-decoration</span>: <span class="str">underline</span>;
+}
+
+<span class="kw">input:focus</span> {
+  <span class="kw">outline</span>: <span class="str">none</span>;
+  <span class="kw">border-color</span>: <span class="str">var(--accent-blue)</span>;
+}
+
+<span class="cm">/* 2. Structural States */</span>
+<span class="kw">li:first-child</span> {
+  <span class="kw">color</span>: <span class="str">var(--accent-cyan)</span>;
+}
+
+<span class="cm">/* Zebra stripe: targets even list items (2, 4, 6...) */</span>
+<span class="kw">tr:nth-child(even)</span> {
+  <span class="kw">background-color</span>: <span class="str">rgba(255,255,255,0.02)</span>;
+}</pre>
+    </div>
+    <div class="arabic">
+      <strong>تأثير الـ nth-child:</strong><br>
+      الـ <span class="inline-code">:nth-child(n)</span> محدد قوي جداً. تقدر تديله رقم معين زي <span class="inline-code">:nth-child(3)</span> لاستهداف العنصر التالت، أو كود تكراري زي <span class="inline-code">even</span> (للصفوف الزوجية) و <span class="inline-code">odd</span> (للصفوف الفردية) لعمل جداول مخططة (Zebra Stripe).
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 8: PSEUDO-ELEMENTS -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic8">
+  <div class="topic-header">
+    <div class="topic-number">8</div>
+    <h2>Pseudo-elements</h2>
+    <p class="topic-subtitle">إضافة عناصر تجميلية وهمية قبل أو بعد المحتوى: before, after</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p>Pseudo-elements style specific parts of an element, or insert decorative content. The most common ones are <code>::before</code> and <code>::after</code>, which let you insert content before or after an element's child content directly via CSS.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      الـ Pseudo-elements بتسمحلك تنسق جزء معين من العنصر (زي أول حرف من الكلمة)، أو تضيف محتوى تجميلي بالـ CSS من غير ما تغير كود الـ HTML. أشهرهم هما `::before` و `::after`.
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128187;</span> Example Code: Pseudo-elements</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">CSS</span><button class="code-copy">Copy</button></div>
+      <pre><span class="cm">/* Adding a custom icon/quotation mark before blockquotes */</span>
+<span class="kw">blockquote::before</span> {
+  <span class="kw">content</span>: <span class="str">"“"</span>;
+  <span class="kw">font-size</span>: <span class="str">3rem</span>;
+  <span class="kw">color</span>: <span class="str">var(--accent-purple)</span>;
+  <span class="kw">vertical-align</span>: <span class="str">middle</span>;
+}
+
+<span class="cm">/* Must have a "content" attribute defined, even if empty */</span>
+<span class="kw">.badge::after</span> {
+  <span class="kw">content</span>: <span class="str">" *"</span>;
+  <span class="kw">color</span>: <span class="str">var(--accent-red)</span>;
+}
+
+<span class="cm">/* Style the first letter of paragraphs */</span>
+<span class="kw">p::first-letter</span> {
+  <span class="kw">font-size</span>: <span class="str">1.5rem</span>;
+  <span class="kw">color</span>: <span class="str">var(--accent-cyan)</span>;
+}</pre>
+    </div>
+    <div class="arabic">
+      <strong>قاعدة ذهبية للـ before والـ after:</strong><br>
+      الـ Pseudo-elements `::before` و `::after` مش هيشتغلوا أبداً من غير ما تكتب سطر الـ <span class="inline-code">content: ""</span>. حتى لو مش هتكتب نص جواه وعايز تعمله مجرد شكل أو خط تجميلي، لازم السطر ده يتكتب فاضي.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TOPIC 9: CSS SPECIFICITY -->
+<!-- ============================================================ -->
+<section class="topic-section" id="topic9">
+  <div class="topic-header">
+    <div class="topic-number">9</div>
+    <h2>CSS Specificity</h2>
+    <p class="topic-subtitle">أولوية القواعد وحساب نقاط القوة لحل تعارض التنسيقات</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Introduction</h3>
+    <p>When multiple CSS rules target the same element, the browser uses **Specificity** to decide which styling wins. Specificity is calculated as a point system. The selector with the highest score is applied.</p>
+    <div class="arabic">
+      <strong>المقدمة:</strong><br>
+      لما تكتب كذا قاعدة بتنسق نفس العنصر (مثال: كاتب إن الـ p لونه أزرق، وكاتب تحتها إن الكلاس .text لونه أحمر)؛ المتصفح بيستخدم نظام حسابي اسمه <strong>Specificity (الخصوصية/الأولوية)</strong> عشان يقرر مين اللي هيكسب ويتنفذ.
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128203;</span> Specificity Weight Score Sheet</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Selector Level</th>
+            <th>Weight Value</th>
+            <th>CSS Example</th>
+            <th>Score Calculation Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Inline Style</strong></td>
+            <td>1000</td>
+            <td><code>style="color: red;"</code></td>
+            <td>Applied directly inside HTML tag. Wins almost always.</td>
+          </tr>
+          <tr>
+            <td><strong>ID Selector</strong></td>
+            <td>100</td>
+            <td><code>#header-nav</code></td>
+            <td>Targets a unique element ID.</td>
+          </tr>
+          <tr>
+            <td><strong>Class, Attribute, Pseudo-class</strong></td>
+            <td>10</td>
+            <td><code>.btn</code>, <code>[type]</code>, <code>:hover</code></td>
+            <td>Reusable classes or states.</td>
+          </tr>
+          <tr>
+            <td><strong>Element Selector</strong></td>
+            <td>1</td>
+            <td><code>div</code>, <code>p</code>, <code>h1</code></td>
+            <td>Direct HTML tag matching.</td>
+          </tr>
+          <tr>
+            <td><strong>Universal Selector</strong></td>
+            <td>0</td>
+            <td><code>*</code></td>
+            <td>Has no specificity value. Overridden by anything else.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#129504;</span> Think Like a Developer</h3>
+    <div class="callout note">
+      <span class="callout-icon">&#9889;</span>
+      <div class="callout-content">
+        <div class="callout-title">Specificity Math Exercises</div>
+        <div class="callout-body">
+          <p>Let's calculate specificity for these conflict cases:</p>
+          <ul>
+            <li><code>p</code> = <strong>1 point</strong> (One element)</li>
+            <li><code>div p</code> = <strong>2 points</strong> (Two elements)</li>
+            <li><code>.alert p</code> = <strong>11 points</strong> (One class + One element)</li>
+            <li><code>#card .title</code> = <strong>110 points</strong> (One ID + One class)</li>
+            <li><code>#card div.title a:hover</code> = <strong>122 points</strong> (One ID + One class + One pseudo-class + Two elements)</li>
+          </ul>
+          <p>If two rules have the exact same specificity score, the **last rule written in the stylesheet** wins.</p>
+        </div>
+      </div>
+    </div>
+    <div class="arabic">
+      <strong>ترتيب التعارض:</strong><br>
+      لو عندنا قاعدتين ليهم نفس نقاط القوة بالظبط، المتصفح بينفذ القاعدة المكتوبة <strong>تحت/في الآخر</strong> (الـ Cascade). احذر من استخدام <span class="inline-code">!important</span> لأنها بتكسر النظام الحسابي ده وبتصعب التعديل على الكود مستقبلاً.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- HANDS-ON PRACTICE -->
+<!-- ============================================================ -->
+<section class="topic-section" id="project">
+  <div class="topic-header">
+    <div class="topic-number">&#128187;</div>
+    <h2>Hands-On Practice</h2>
+    <p class="topic-subtitle">تنسيق صفحة الـ Bio باستخدام كافة المحددات والتأثيرات التفاعلية</p>
+  </div>
+
+  <div class="section-block">
+    <h3><span class="emoji">&#128218;</span> Project Details</h3>
+    <p>Use your knowledge of CSS selectors to style the Personal Bio page from Session 1. Your styles must target tags using elements, classes, and parent-child hierarchy combinators, and add animated hover transformations to images and links.</p>
+    <div class="arabic">
+      <strong>تفاصيل المشروع العملي:</strong><br>
+      المطلوب هو كتابة كود CSS لتنسيق صفحة الـ Bio الشخصية اللي بنيناها في المحاضرة الأولى. لازم تستخدم الكلاسات والـ ID والـ Combinators، وتعمل أنيميشن خفيف (Hover) لما الماوس يقف على صورة البروفايل أو الروابط لتغيير لونها وتكبير حجمها بنعومة.
+    </div>
+
+    <div class="collapsible">
+      <div class="collapsible-header">Show Reference Style Code Solution <span class="arrow">&#9662;</span></div>
+      <div class="collapsible-body">
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">CSS</span><button class="code-copy">Copy</button></div>
+          <pre><span class="cm">/* Reference code structure to style the bio page */</span>
+<span class="kw">body</span> {
+  <span class="kw">font-family</span>: <span class="str">'Inter', sans-serif</span>;
+  <span class="kw">background-color</span>: <span class="str">#0d0d22</span>;
+  <span class="kw">color</span>: <span class="str">#e8e8f0</span>;
+}
+
+<span class="cm">/* Target the avatar inside a section container */</span>
+<span class="kw">.profile-section &gt; .avatar</span> {
+  <span class="kw">width</span>: <span class="str">120px</span>;
+  <span class="kw">height</span>: <span class="str">120px</span>;
+  <span class="kw">border-radius</span>: <span class="str">50%</span>;
+  <span class="kw">transition</span>: <span class="str">transform 0.3s ease, border-color 0.3s ease</span>;
+  <span class="kw">border</span>: <span class="str">4px solid #6366f1</span>;
+}
+
+<span class="cm">/* Hover zoom state for the avatar image */</span>
+<span class="kw">.profile-section &gt; .avatar:hover</span> {
+  <span class="kw">transform</span>: <span class="str">scale(1.08)</span>;
+  <span class="kw">border-color</span>: <span class="str">#ec4899</span>;
+}
+
+<span class="cm">/* Style biography links with hover states */</span>
+<span class="kw">.bio-links a</span> {
+  <span class="kw">color</span>: <span class="str">#06b6d4</span>;
+  <span class="kw">text-decoration</span>: <span class="str">none</span>;
+  <span class="kw">transition</span>: <span class="str">all 0.2s ease-in-out</span>;
+}
+
+<span class="kw">.bio-links a:hover</span> {
+  <span class="kw">color</span>: <span class="str">#8b5cf6</span>;
+  <span class="kw">padding-left</span>: <span class="str">6px</span>;
+}</pre>
+        </div>
+        <p>Preview of the hover state action:</p>
+        <div class="demo-bio-preview">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" alt="Demo avatar">
+          <h4>Yousef Eldbah</h4>
+          <p>Full Stack Dev &middot; Instructor</p>
+          <a href="#">LinkedIn Profile &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- INTERVIEW QUESTIONS -->
+<!-- ============================================================ -->
+<section class="topic-section" id="interview">
+  <div class="topic-header">
+    <div class="topic-number">&#127891;</div>
+    <h2>Interview Prep</h2>
+    <p class="topic-subtitle">أسئلة مقابلات العمل الشائعة حول المحددات والأولويات في الـ CSS</p>
+  </div>
+
+  <div class="section-block">
+    <div class="collapsible">
+      <div class="collapsible-header">Q1: Explain the difference between ID and Class selectors. <span class="arrow">&#9662;</span></div>
+      <div class="collapsible-body">
+        <p><strong>Answer:</strong> 
+          - **Class selector:** Reusable on multiple elements in the same document. Target it in CSS with a dot (e.g. <code>.card</code>). Specificity score is 10.
+          - **ID selector:** Unique, must only be used on a single element per page. Target it in CSS with a hash (e.g. <code>#nav</code>). Specificity score is 100.
+        </p>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <div class="collapsible-header">Q2: How do you calculate the specificity score of the rule "main div.card ul > li.active a:hover"? <span class="arrow">&#9662;</span></div>
+      <div class="collapsible-body">
+        <p><strong>Answer:</strong> Let's break down the selectors:
+          - ID selectors: **0** = 0
+          - Classes, Attributes, and Pseudo-classes: **3** (<code>.card</code>, <code>.active</code>, <code>:hover</code>) = 30
+          - Elements: **4** (<code>main</code>, <code>div</code>, <code>ul</code>, <code>li</code>, <code>a</code>) = 4
+          - Total Specificity Score = **34** points.
+        </p>
+      </div>
+    </div>
+
+    <div class="collapsible">
+      <div class="collapsible-header">Q3: What is the difference between descendant combinator (space) and child combinator (&gt;)? <span class="arrow">&#9662;</span></div>
+      <div class="collapsible-body">
+        <p><strong>Answer:</strong>
+          - **Descendant combinator (space):** Targets all matching elements inside the parent, regardless of nesting depth (children, grandchildren, great-grandchildren).
+          - **Child combinator (&gt;):** Targets only immediate children that sit directly underneath the parent element.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- MCQ QUIZ -->
+<!-- ============================================================ -->
+<section class="topic-section" id="mcq">
+  <div class="topic-header">
+    <div class="topic-number">&#9989;</div>
+    <h2>Interactive MCQ Quiz</h2>
+    <p class="topic-subtitle">اختبر معلوماتك لتقييم استيعابك للمحاضرة الثالثة</p>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-question">
+      <div class="quiz-q">1. Which symbol is used to link an external CSS stylesheet in HTML?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkAnswer(this,false)">&lt;style src="style.css"&gt;</div>
+        <div class="quiz-option" onclick="checkAnswer(this,true)">&lt;link rel="stylesheet" href="style.css"&gt;</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">&lt;script href="style.css"&gt;</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">&lt;css href="style.css"&gt;</div>
+      </div>
+    </div>
+
+    <div class="quiz-question">
+      <div class="quiz-q">2. Which CSS selector selects direct children only?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkAnswer(this,false)">div p (space)</div>
+        <div class="quiz-option" onclick="checkAnswer(this,true)">div &gt; p</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">div + p</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">div ~ p</div>
+      </div>
+    </div>
+
+    <div class="quiz-question">
+      <div class="quiz-q">3. What is the specificity score of a single class selector?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkAnswer(this,false)">1 point</div>
+        <div class="quiz-option" onclick="checkAnswer(this,true)">10 points</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">100 points</div>
+        <div class="quiz-option" onclick="checkAnswer(this,false)">1000 points</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- CODING CHALLENGES -->
+<!-- ============================================================ -->
+<section class="topic-section" id="challenges">
+  <div class="topic-header">
+    <div class="topic-number">&#127942;</div>
+    <h2>Coding Challenges</h2>
+    <p class="topic-subtitle">تحديات تطبيقية لاختبار مهارات التنسيق وحساب الأولوية</p>
+  </div>
+
+  <div class="section-block">
+    <div class="card">
+      <h4>&#127942; Challenge 1: Zebra striped links list</h4>
+      <p>Build a list where only the even numbered list items containing external secure links (starts with https) turn background green and text white when hovered.</p>
+    </div>
+    <div class="card">
+      <h4>&#127942; Challenge 2: Image hover borders</h4>
+      <p>Target only images sitting inside a section wrapper, adding a border overlay block underneath them using <code>::after</code> that slides into view when hovered.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- CHEAT SHEET -->
+<!-- ============================================================ -->
+<section class="topic-section" id="cheatsheet">
+  <div class="topic-header">
+    <div class="topic-number">&#128196;</div>
+    <h2>Session Cheat Sheet</h2>
+    <p class="topic-subtitle">مرجع سريع للمحددات وأولوية الـ CSS</p>
+  </div>
+
+  <div class="cheat-sheet">
+    <div class="cheat-item">
+      <h5>Basic Selectors</h5>
+      <code>tag { } /* Element */</code>
+      <code>.class { } /* Class */</code>
+      <code>#id { } /* ID */</code>
+      <code>* { } /* Universal */</code>
+    </div>
+
+    <div class="cheat-item">
+      <h5>Combinators</h5>
+      <code>A B { } /* Descendant */</code>
+      <code>A &gt; B { } /* Child */</code>
+      <code>A + B { } /* Adjacent Sibling */</code>
+      <code>A ~ B { } /* General Sibling */</code>
+    </div>
+
+    <div class="cheat-item">
+      <h5>Pseudo Selectors</h5>
+      <code>:hover | :focus</code>
+      <code>:first-child | :last-child</code>
+      <code>:nth-child(even|odd|n)</code>
+      <code>::before | ::after</code>
+    </div>
+
+    <div class="cheat-item">
+      <h5>Specificity Scores</h5>
+      <code>Inline style = 1000 pts</code>
+      <code>ID selector = 100 pts</code>
+      <code>Class/Pseudo/Attr = 10 pts</code>
+      <code>Element = 1 pt</code>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SUMMARY -->
+<!-- ============================================================ -->
+<section class="topic-section" id="summary">
+  <div class="topic-header">
+    <div class="topic-number">&#128214;</div>
+    <h2>Summary</h2>
+    <p class="topic-subtitle">ملخص Session 3</p>
+  </div>
+
+  <div class="section-block">
+    <div class="card" style="border-left:4px solid var(--accent-blue)">
+      <h3><span class="emoji">&#128218;</span> What We Learned Today</h3>
+      <ol style="padding-left:24px;color:var(--text-secondary);font-size:.95rem;line-height:2">
+        <li><strong>CSS Role:</strong> Decoupling content structure (HTML) from visual appearance (CSS).</li>
+        <li><strong>Linking Styles:</strong> Comparing Inline (tag style), Internal (head style tag), and External (.css standard files).</li>
+        <li><strong>CSS Syntax Rules:</strong> Rules built with Selector target pointing to a declaration block of properties and values.</li>
+        <li><strong>Selectors:</strong> Targeting tags using direct element tags, dot prefix classes, and hash prefix IDs.</li>
+        <li><strong>Relations (Combinators):</strong> Space (descendant), > (direct child), + (adjacent sibling), and ~ (general sibling).</li>
+        <li><strong>Attributes:</strong> Styling elements based on HTML attributes like inputs or external links.</li>
+        <li><strong>States (Pseudo-classes):</strong> Triggering animations via hover, focus input borders, or striped tables via nth-child.</li>
+        <li><strong>Fake Elements (Pseudo-elements):</strong> Adding cosmetic styles or icons before/after text via ::before and ::after.</li>
+        <li><strong>Priority math (Specificity):</strong> Points system resolving rule overrides (Inline: 1000, ID: 100, Class: 10, Element: 1).</li>
+      </ol>
+      <div class="arabic">
+        <strong>ملخص الجلسة الثالثة:</strong><br>
+        اتعلمنا إزاي نفصل هيكل الموقع (HTML) عن شكله وتصميمه (CSS).<br>
+        عرفنا الـ 3 طرق لربط التنسيقات وركزنا على أهمية الملفات الخارجية (External CSS).<br>
+        فهمنا القواعد النحوية لكتابة CSS (المستهدف Selector والخاصية والقيمة).<br>
+        فرقنا بين استهداف العناصر العام، والكلاسات المتكررة (.), والأيدي الفريد (#).<br>
+        استهدفنا العناصر بدقة حسب صلة قرابتها (أبناء مباشرين &gt;، أحفاد مسافة، إخوة متجاورين +، إخوة عامين ~).<br>
+        طوعنا الخصائص لاستهداف عناصر الفورمات بـ Attribute Selectors.<br>
+        عملنا تفاعلات حركية بالـ Pseudo-classes زي hover و focus ونظمنا القوائم بـ nth-child.<br>
+        أضفنا لمسات تجميلية بـ before و after من غير تعديل الـ HTML.<br>
+        حسبنا نقاط القوة (Specificity) لفض أي نزاع بين قواعد التنسيقات المتعارضة.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- NEXT SESSION PREVIEW -->
+<!-- ============================================================ -->
+<section class="topic-section" id="next">
+  <div class="topic-header">
+    <div class="topic-number">&#9654;</div>
+    <h2>Next Session Preview</h2>
+    <p class="topic-subtitle">معاينة Session 4 — CSS Box Model & Display</p>
+  </div>
+
+  <div class="section-block">
+    <div class="card" style="border-left:4px solid var(--accent-purple)">
+      <h3><span class="emoji">&#127912;</span> Session 4: CSS Box Model & Display</h3>
+      <p>Now that you master targeting any element, we'll learn sizing and layout management in the next session:</p>
+      <ul class="objectives">
+        <li>The CSS Box Model: Margin, Padding, Border, and Content spacing.</li>
+        <li>Box sizing properties: Content-box vs Border-box.</li>
+        <li>Display property values: Block, Inline, Inline-block, and None.</li>
+        <li>Layout alignments: Introduction to Float, Position, and parent coordinates.</li>
+      </ul>
+      <div class="arabic" style="margin-top:16px">
+        في المحاضرة الجاية، هنتعلم الـ Box Model وكيفية التحكم في المسافات الداخلية والخارجية والحدود.<br>
+        وهنتعرف على الـ Display وكيفية توزيع العناصر أفقياً ورأسياً، وإخفاء أو إظهار العناصر، والتحكم في تموضعها (Positioning) لبناء تخطيطات معقدة!
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>Web Design Bootcamp &middot; Session 3: CSS Introduction + Selectors</p>
+  <p style="margin-top:8px">Created by <a href="https://www.linkedin.com/in/yousef-eldbah/" target="_blank">Yousef Eldbah</a> &middot; Instructor @ NTI</p>
+  <p style="margin-top:4px;color:var(--text-muted)">&copy; 2025 MindLoop Academy. All rights reserved.</p>
+</footer>
+
+</div><!-- end content-wrapper -->
+</main>
+
+<!-- SCRIPTS -->
+<script>
+// Sidebar toggle
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open')}
+
+// Copy code button
+document.addEventListener('click',function(e){
+  if(e.target.classList.contains('code-copy')){
+    const pre=e.target.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.textContent).then(()=>{
+      e.target.textContent='Copied!';e.target.classList.add('copied');
+      setTimeout(()=>{e.target.textContent='Copy';e.target.classList.remove('copied')},2000);
+    });
+  }
+});
+
+// Collapsible
+document.addEventListener('click',function(e){
+  if(e.target.closest('.collapsible-header')){e.target.closest('.collapsible').classList.toggle('open')}
+});
+
+// Quiz answer check
+function checkAnswer(el,correct){
+  el.classList.add(correct?'correct':'wrong');
+  if(!correct){
+    el.parentElement.querySelectorAll('.quiz-option').forEach(o=>{if(o.onclick.toString().includes('true'))o.classList.add('correct')});
+  }
+  el.parentElement.style.pointerEvents='none';
+}
+
+// Active sidebar link
+const sections=document.querySelectorAll('.topic-section,section[id]');
+const sidebarLinks=document.querySelectorAll('.sidebar-link');
+window.addEventListener('scroll',()=>{
+  let current='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-100)current=s.id});
+  sidebarLinks.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+current)});
+  // Progress
+  const h=document.documentElement;
+  const pct=Math.round((h.scrollTop/(h.scrollHeight-h.clientHeight))*100);
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressText').textContent=pct+'% Complete';
+});
+
+// Search filter
+function filterTopics(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.sidebar-link').forEach(l=>{
+    l.style.display=l.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+
+// Animate on scroll
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('animate-in')});
+},{threshold:0.1});
+document.querySelectorAll('.topic-section,.section-block,.card').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
